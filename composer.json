@@ -14,7 +14,7 @@
         "doctrine/dbal": "^4.2",
         "doctrine/orm": "^3.8",
         "doctrine/orm-plugin-second-level-cache": "^1.0",
-        "omnisense/omnibridge": "^2.0",
+        "omnisense/omnibridge": "^2.1",
         "scienta/doctrine-json-functions": "~4.3",
         "symfony/cache": "^7.0|^8.0"
     },

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+`MetadataDescription` gives each entity's lifecycle callbacks, which omnisense/omnibridge 2.1's description carries
+(`Schema\Entity::$callbacks`): the description read from Doctrine is the one built without it again.
+omnisense/omnibridge ^2.1.
+
 ## 3.0.4
 
 doctrine/dbal 4.5 and 4.6's deprecations out of the bridge, no public signature changed:
