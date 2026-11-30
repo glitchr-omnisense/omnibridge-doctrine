@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.1 - 2026-11-30
 
 `MetadataDescription` gives each entity's lifecycle callbacks, which omnisense/omnibridge 2.1's description carries
 (`Schema\Entity::$callbacks`): the description read from Doctrine is the one built without it again.
