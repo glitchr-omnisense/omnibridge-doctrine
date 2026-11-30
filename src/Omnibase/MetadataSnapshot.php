@@ -56,7 +56,9 @@ final class MetadataSnapshot
         }
 
         $types = [];
-        foreach (Type::getTypeRegistry()->getMap() as $name => $type) {
+        // By name: DBAL 4.6's registry has no getMap().
+        foreach (array_keys(Type::getTypesMap()) as $name) {
+            $type = Type::getType($name);
             // An enumeration by its own class (an EnumTypeAdapter of it since step F2a, the class itself before).
             $types[$name] = $type instanceof EnumTypeAdapter ? $type->enumeration() : FormerNames::name($type::class);
         }

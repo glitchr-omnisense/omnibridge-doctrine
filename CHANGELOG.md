@@ -6,6 +6,12 @@ releases are made by `.github/workflows/release.yml` from this file: the coming 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-30
+
+### Fixed
+- `MetadataSnapshot` under doctrine/dbal 4.6, whose `TypeRegistry` has no `getMap()` any more: the types are read by name
+  (`Type::getTypesMap()`), on any DBAL 4.
+
 ## [1.0.1] - 2026-11-13
 
 ### Changed
