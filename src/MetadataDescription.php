@@ -170,6 +170,7 @@ final class MetadataDescription
             $fields,
             $relations,
             $subclasses,
+            $metadata->lifecycleCallbacks,
         );
     }
 
