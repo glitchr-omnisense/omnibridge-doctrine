@@ -4,6 +4,7 @@ namespace Omnibridge\Doctrine\Omnibase;
 
 use Omnibridge\Doctrine\Omnibase\Database\Event\ResolveDiscriminatorEventArgs;
 use Base\Database\Events;
+use Base\Service\Model\ClassAliases;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\MappingException;
@@ -84,8 +85,13 @@ final class MappingDriver implements PersistenceMappingDriver
      */
     public function getAllClassNames(): array
     {
+        $classNames = $this->driver->getAllClassNames();
+        foreach ($classNames as $className) {
+            self::askAlias($className);
+        }
+
         return array_values(array_filter(
-            $this->driver->getAllClassNames(),
+            $classNames,
             static fn (string $className): bool => !class_exists($className, false) || (new \ReflectionClass($className))->getName() === $className,
         ));
     }
@@ -93,6 +99,30 @@ final class MappingDriver implements PersistenceMappingDriver
     public function isTransient(string $className): bool
     {
         return $this->driver->isTransient($className);
+    }
+
+    /**
+     * The App\ name of a Base\ class the driver has just listed, asked of the autoloaders (omnibase's convention,
+     * Base\Service\Model\ClassAliases: App\Entity\X is Base\Entity\X where the application declares none).
+     *
+     * An attribute driver lists its classes by including their files itself: the class is there and no autoloader
+     * heard of it, so the hosts that declare an alias when its class is loaded or its name asked (the convention's
+     * autoloader, omnibridge/symfony's deferred aliases) have not declared this one. A parameter typed with the App\
+     * name - Base\Entity\Thread::addTag(App\Entity\Thread\Tag), which PHP checks without autoloading - then
+     * refused the object: the fixtures loaded after a purge, which lists every class, without debug (the metadata
+     * from the cache, nothing else asking for the name in between). Asking by name is what each host answers: the
+     * application's own class is loaded, or the alias declared.
+     */
+    private static function askAlias(string $className): void
+    {
+        if (!str_starts_with($className, 'Base\\') || !class_exists($className, false)) {
+            return;
+        }
+
+        $alias = 'App\\'.substr($className, 5);
+        if (ClassAliases::base($alias) === $className) {
+            class_exists($alias);
+        }
     }
 
     /** What else the application's driver answers (MappingDriverChain::getDrivers()...). */

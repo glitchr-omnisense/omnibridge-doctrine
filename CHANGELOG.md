@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.2 - 2026-12-04
+
+The App\ name of each Base\ class omnibase's `MappingDriver` lists is asked of the autoloaders. An attribute driver
+lists its classes by including their files itself, which no autoloader hears of: where the alias of a class is
+declared when the class is loaded or its name asked (omnibase's convention, omnibridge/symfony's deferred aliases),
+`App\Entity\Thread\Tag` was not declared once `Base\Entity\Thread\Tag` had been included that way, and a method typed
+with it refused the object - without debug, `doctrine:fixtures:load` after its purge and `demo:reset` failed with
+`Thread::addTag(): Argument #1 ($tag) must be of type App\Entity\Thread\Tag, Base\Entity\Thread\Tag given`.
+
 ## 4.0.1 - 2026-11-30
 
 `MetadataDescription` gives each entity's lifecycle callbacks, which omnisense/omnibridge 2.1's description carries

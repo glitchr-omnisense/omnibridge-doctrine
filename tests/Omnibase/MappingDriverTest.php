@@ -4,10 +4,15 @@ namespace Omnibridge\Doctrine\Tests\Omnibase;
 
 use Base\Entity\Thread;
 use Doctrine\DBAL\DriverManager;
+use Base\Service\Model\ClassAliases;
 use Doctrine\ORM\Mapping\MappingException;
+use Doctrine\Persistence\Mapping\ClassMetadata;
+use Doctrine\Persistence\Mapping\Driver\MappingDriver as PersistenceMappingDriver;
 use Omnibridge\Doctrine\EntityManagers;
 use Omnibridge\Doctrine\Omnibase\Mapping;
+use Omnibridge\Doctrine\Omnibase\MappingDriver;
 use Omnibridge\Doctrine\Tests\Fixtures\Outside\Post;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,5 +39,43 @@ final class MappingDriverTest extends TestCase
         } finally {
             ini_set('memory_limit', (string) $memory);
         }
+    }
+
+    /**
+     * The fixtures after a purge: Doctrine's driver includes the entity files itself, and a method typed with the
+     * App\ name (PHP asks no autoloader for a type) must still take the object.
+     */
+    #[RunInSeparateProcess]
+    public function testTheAliasOfAClassTheDriverIncludedIsDeclared(): void
+    {
+        if (!class_exists(ClassAliases::class)) {
+            self::markTestSkipped('omnisense/omnibase is not installed.');
+        }
+        ClassAliases::register();
+
+        $inner = new class implements PersistenceMappingDriver {
+            public function loadMetadataForClass(string $className, ClassMetadata $metadata): void
+            {
+            }
+
+            public function getAllClassNames(): array
+            {
+                require_once \dirname(__DIR__).'/Fixtures/Included/Listed.php';
+
+                return ['Base\\Tests\\OmnibridgeDoctrine\\Listed', \stdClass::class];
+            }
+
+            public function isTransient(string $className): bool
+            {
+                return false;
+            }
+        };
+
+        $listed = (new MappingDriver($inner))->getAllClassNames();
+
+        self::assertSame(['Base\\Tests\\OmnibridgeDoctrine\\Listed', \stdClass::class], $listed);
+        self::assertTrue(class_exists('App\\Tests\\OmnibridgeDoctrine\\Listed', false), 'declared without being asked again');
+        self::assertInstanceOf('App\\Tests\\OmnibridgeDoctrine\\Listed', new \Base\Tests\OmnibridgeDoctrine\Listed());
+        self::assertFalse(class_exists('App\\stdClass', false));
     }
 }
