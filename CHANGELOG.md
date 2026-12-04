@@ -1,6 +1,8 @@
 # Changelog
 
-## 4.0.2 - 2026-12-04
+## 4.0.3 - 2026-12-04
+
+4.0.2 was tagged and not released (its test did not pass PHPStan); this is its content.
 
 The App\ name of each Base\ class omnibase's `MappingDriver` lists is asked of the autoloaders. An attribute driver
 lists its classes by including their files itself, which no autoloader hears of: where the alias of a class is

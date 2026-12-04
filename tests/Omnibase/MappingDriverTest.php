@@ -75,7 +75,7 @@ final class MappingDriverTest extends TestCase
 
         self::assertSame(['Base\\Tests\\OmnibridgeDoctrine\\Listed', \stdClass::class], $listed);
         self::assertTrue(class_exists('App\\Tests\\OmnibridgeDoctrine\\Listed', false), 'declared without being asked again');
-        self::assertInstanceOf('App\\Tests\\OmnibridgeDoctrine\\Listed', new \Base\Tests\OmnibridgeDoctrine\Listed());
+        self::assertTrue(is_a(new \Base\Tests\OmnibridgeDoctrine\Listed(), 'App\\Tests\\OmnibridgeDoctrine\\Listed'), 'a type checked without autoloading');
         self::assertFalse(class_exists('App\\stdClass', false));
     }
 }
